@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語の数え方（1〜5 完全版）</title>
+<style>
+    body { font-family: "Helvetica Neue", Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 0; text-align: center; color: #333; }
+    header { background: #4a90e2; color: white; padding: 1.5rem 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .container { max-width: 500px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    .counter-card { background: #fff; padding: 20px; border-radius: 15px; border: 2px solid #eef2f7; }
+    .emoji-box { font-size: 3.5rem; margin-bottom: 0.5rem; }
+    .counter-text { font-size: 2.8rem; color: #4a90e2; font-weight: bold; cursor: pointer; margin: 10px 0; }
+    .en-desc { font-size: 1.1rem; color: #888; margin-bottom: 1rem; display: block; }
+    .example-box { 
+        background: #f9f9f9; padding: 1.2rem; border-radius: 10px; border-left: 5px solid #4a90e2;
+        font-size: 1.1rem; text-align: left; line-height: 1.6; margin: 1.5rem 0;
+    }
+    .controls { display: flex; justify-content: center; gap: 10px; margin-top: 1rem; flex-wrap: wrap; }
+    button { background: #4a90e2; color: white; border: none; padding: 0.8rem 1.2rem; border-radius: 30px; cursor: pointer; font-size: 1rem; transition: 0.3s; box-shadow: 0 4px 0 #357abd; min-width: 80px; }
+    button:hover { background: #357abd; transform: translateY(-2px); }
+    button:active { transform: translateY(0); box-shadow: 0 2px 0 #357abd; }
+    ruby rt { font-size: 0.6em; color: #e53e3e; }
+    .progress { margin-top: 15px; font-size: 0.9rem; color: #aaa; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🔢 日本語の数え方 (1-5 Complete) 🔢</h1>
+</header>
+
+<div class="container">
+    <div class="counter-card">
+        <div id="emoji" class="emoji-box">🍎</div>
+        <div id="counter-display" class="counter-text" onclick="speak()"></div>
+        <span id="en-desc" class="en-desc"></span>
+        
+        <div class="example-box" id="example"></div>
+
+        <div class="controls">
+            <button onclick="prevItem()">⬅ 前へ</button>
+            <button onclick="nextItem()">次へ ➡</button>
+        </div>
+        <div class="progress" id="progress"></div>
+    </div>
+</div>
+
+<script>
+const counters = [
+    // つ (General objects)
+    {emoji:"🍎", jp:"一<rt>ひと</rt>つ", text:"ひとつ", en:"1 (General)", ex:"りんごを一つ食べました。"},
+    {emoji:"🍎", jp:"二<rt>ふた</rt>つ", text:"ふたつ", en:"2 (General)", ex:"りんごを二つ買いました。"},
+    {emoji:"🍎", jp:"三<rt>みっ</rt>つ", text:"みっつ", en:"3 (General)", ex:"りんごを三つください。"},
+    {emoji:"🍎", jp:"四<rt>よっ</rt>つ", text:"よっつ", en:"4 (General)", ex:"りんごが四つあります。"},
+    {emoji:"🍎", jp:"五<rt>いつ</rt>つ", text:"いつつ", en:"5 (General)", ex:"りんごを五つ並べます。"},
+    // 人 (People)
+    {emoji:"👩", jp:"一<rt>ひと</rt>り", text:"ひとり", en:"1 (Person)", ex:"学生が一人います。"},
+    {emoji:"👫", jp:"二<rt>ふた</rt>り", text:"ふたり", en:"2 (People)", ex:"学生が二人います。"},
+    {emoji:"👪", jp:"三<rt>さん</rt>にん", text:"さんにん", en:"3 (People)", ex:"学生が三人います。"},
+    {emoji:"👨‍👩‍👧‍👦", jp:"四<rt>よ</rt>にん", text:"よにん", en:"4 (People)", ex:"学生が四人います。"},
+    {emoji:"🖐️", jp:"五<rt>ご</rt>にん", text:"ごにん", en:"5 (People)", ex:"学生が五人います。"},
+    // 匹 (Small Animals)
+    {emoji:"🐈", jp:"一<rt>いっ</rt>ぴき", text:"いっぴき", en:"1 (Animal)", ex:"猫が一ぴきいます。"},
+    {emoji:"🐈", jp:"二<rt>に</rt>ひき", text:"にひき", en:"2 (Animals)", ex:"猫が二ひきいます。"},
+    {emoji:"🐈", jp:"三<rt>さん</rt>びき", text:"さんびき", en:"3 (Animals)", ex:"猫が三びきいます。"},
+    {emoji:"🐈", jp:"四<rt>よん</rt>ひき", text:"よんひき", en:"4 (Animals)", ex:"猫が四ひきいます。"},
+    {emoji:"🐈", jp:"五<rt>ご</rt>ひき", text:"ごひき", en:"5 (Animals)", ex:"猫が五ひきいます。"},
+    // 枚 (Flat objects)
+    {emoji:"📄", jp:"一<rt>いち</rt>まい", text:"いちまい", en:"1 (Flat object)", ex:"紙が一枚あります。"},
+    {emoji:"📄", jp:"二<rt>に</rt>まい", text:"にまい", en:"2 (Flat objects)", ex:"紙が二枚あります。"},
+    {emoji:"📄", jp:"三<rt>さん</rt>まい", text:"さんまい", en:"3 (Flat objects)", ex:"紙が三枚あります。"},
+    {emoji:"📄", jp:"四<rt>よん</rt>まい", text:"よんまい", en:"4 (Flat objects)", ex:"紙が四枚あります。"},
+    {emoji:"📄", jp:"五<rt>ご</rt>まい", text:"ごまい", en:"5 (Flat objects)", ex:"紙が五枚あります。"},
+    // 台 (Machines/Vehicles)
+    {emoji:"🚗", jp:"一<rt>いち</rt>だい", text:"いちだい", en:"1 (Machine/Vehicle)", ex:"車が一台あります。"},
+    {emoji:"🚗", jp:"二<rt>に</rt>だい", text:"にだい", en:"2 (Machines/Vehicles)", ex:"車が二台あります。"},
+    {emoji:"🚗", jp:"三<rt>さん</rt>だい", text:"さんだい", en:"3 (Machines/Vehicles)", ex:"車が三台あります。"},
+    {emoji:"🚗", jp:"四<rt>よん</rt>だい", text:"よんだい", en:"4 (Machines/Vehicles)", ex:"車が四台あります。"},
+    {emoji:"🚗", jp:"五<rt>ご</rt>だい", text:"ごだい", en:"5 (Machines/Vehicles)", ex:"車が五台あります。"}
+];
+
+let index = 0;
+const emojiEl = document.getElementById("emoji");
+const counterDisplay = document.getElementById("counter-display");
+const enDesc = document.getElementById("en-desc");
+const exampleEl = document.getElementById("example");
+const progressEl = document.getElementById("progress");
+
+function speak() {
+    window.speechSynthesis.cancel();
+    const c = counters[index];
+    const uttr = new SpeechSynthesisUtterance(c.text);
+    uttr.lang = "ja-JP";
+    uttr.rate = 0.8;
+    window.speechSynthesis.speak(uttr);
+}
+
+function updateCounter(){
+    const c = counters[index];
+    emojiEl.textContent = c.emoji;
+    counterDisplay.innerHTML = `<ruby>${c.jp}</ruby>`;
+    enDesc.textContent = c.en;
+    exampleEl.innerHTML = `<strong>Example:</strong><br>${c.ex}`;
+    progressEl.textContent = `${index + 1} / ${counters.length}`;
+}
+
+function nextItem(){ index = (index + 1) % counters.length; updateCounter(); speak(); }
+function prevItem(){ index = (index - 1 + counters.length) % counters.length; updateCounter(); speak(); }
+
+updateCounter();
+</script>
+</body>
+</html>
